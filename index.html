@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LNMIIT C-CELL Admission Window</title>
+    <!-- Google Fonts: Rajdhani (Futuristic) & Inter (Readable Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons via CDN for clean, modern SVG icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="cyber-bg">
+    <!-- Grid Overlay for futuristic background -->
+    <div class="cyber-grid-overlay"></div>
+    <div class="glow-particles" id="glowParticles"></div>
+
+    <header class="hud-header">
+        <div class="logo-area">
+            <div class="cyan-glow-circle"></div>
+            <div class="header-titles">
+                <h1>LNMIIT</h1>
+                <span class="subtitle">C-CELL ADMISSION WINDOW</span>
+            </div>
+        </div>
+        <div class="status-summary-bar">
+            <div class="summary-metric">
+                <span class="metric-label">STATUS</span>
+                <span class="metric-value status-active" id="globalStatus">IN PROGRESS</span>
+            </div>
+            <div class="summary-metric">
+                <span class="metric-label">VERIFIED</span>
+                <span class="metric-value text-glow" id="globalProgress">0 / 8</span>
+            </div>
+            <div class="summary-metric progress-circle-wrapper">
+                <svg class="progress-ring" width="36" height="36">
+                    <circle class="progress-ring__bg" stroke="rgba(0, 240, 255, 0.1)" stroke-width="3" fill="transparent" r="15" cx="18" cy="18"/>
+                    <circle class="progress-ring__circle" stroke="#00f0ff" stroke-width="3" fill="transparent" r="15" cx="18" cy="18"/>
+                </svg>
+                <span class="progress-percent" id="globalPercent">0%</span>
+            </div>
+        </div>
+        <div class="hud-controls">
+            <button id="audioToggle" class="hud-btn glow-on-hover" title="Toggle Sound FX">
+                <i data-lucide="volume-2"></i>
+            </button>
+            <button id="adminToggle" class="hud-btn glow-on-hover" title="Admin Control Panel">
+                <i data-lucide="sliders"></i>
+                <span class="badge">CTRL</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="dashboard-grid">
+        <!-- ONBOARDING MODAL/CARD (Shown first if no name is set) -->
+        <div class="dashboard-panel onboarding-card" id="onboardingPanel">
+            <div class="card-glow-border"></div>
+            <div class="hud-panel-header">
+                <i data-lucide="shield-alert"></i>
+                <h2>INITIALIZE ADMISSION SESSION</h2>
+            </div>
+            <p class="panel-desc">Welcome to the LNMIIT C-CELL Admission system. Please initialize your session to generate your digital verification tracker.</p>
+            <form id="onboardingForm" class="onboarding-form">
+                <div class="input-group">
+                    <label for="studentName"><i data-lucide="user"></i> Full Name</label>
+                    <input type="text" id="studentName" placeholder="e.g. Aditya Sharma" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label for="appId"><i data-lucide="hash"></i> Application ID</label>
+                    <input type="text" id="appId" placeholder="e.g. LNM202612345" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label for="department"><i data-lucide="graduation-cap"></i> Branch Preference</label>
+                    <select id="department">
+                        <option value="Computer Science (CSE)">Computer Science & Engineering (CSE)</option>
+                        <option value="Communication & Computer (CCE)">Communication & Computer Engineering (CCE)</option>
+                        <option value="Electronics & Communication (ECE)">Electronics & Communication Engineering (ECE)</option>
+                        <option value="Mechanical-Mechatronics (MME)">Mechanical-Mechatronics Engineering (MME)</option>
+                    </select>
+                </div>
+                <button type="submit" class="cyber-btn primary-glow">
+                    <span>GENERATE TRACKER</span>
+                    <i data-lucide="arrow-right"></i>
+                </button>
+            </form>
+        </div>
+
+        <!-- LEFT PANEL: ROADMAP & TIMELINE (Initially hidden, revealed on submit) -->
+        <section class="dashboard-panel timeline-panel hidden" id="timelinePanel">
+            <div class="hud-panel-header">
+                <i data-lucide="route"></i>
+                <h2>ADMISSION ROADMAP STATUS</h2>
+                <span class="live-pulse">LIVE TRACKING</span>
+            </div>
+
+            <div class="timeline-container">
+                <!-- Vertical Progress Line -->
+                <div class="timeline-line-background"></div>
+                <div class="timeline-line-progress" id="lineProgress"></div>
+
+                <!-- Steps container -->
+                <div class="timeline-steps" id="timelineSteps">
+                    <!-- Step cards will be generated dynamically by JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL: DIGITAL PASSPORT / ID CARD (Initially hidden, revealed on submit) -->
+        <aside class="dashboard-panel side-panel hidden" id="idCardPanel">
+            <div class="hud-panel-header">
+                <i data-lucide="contact-2"></i>
+                <h2>DIGITAL ID INTERFACE</h2>
+            </div>
+            
+            <div class="digital-card-container">
+                <!-- The Digital ID Card itself -->
+                <div class="digital-id-card" id="digitalIdCard">
+                    <div class="card-grid-bg"></div>
+                    <div class="card-glare"></div>
+                    
+                    <div class="card-header">
+                        <div class="card-college-info">
+                            <span class="card-inst">LNMIIT</span>
+                            <span class="card-dept" id="cardDept">CSE DEPT</span>
+                        </div>
+                        <div class="card-status-badge status-pending" id="cardStatusBadge">
+                            <span>PENDING</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="photo-scanner">
+                            <div class="scanner-line"></div>
+                            <div class="student-avatar" id="avatarContainer">
+                                <i data-lucide="user-round" class="avatar-placeholder"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="student-details">
+                            <div class="detail-row">
+                                <span class="lbl">NAME</span>
+                                <span class="val" id="cardName">ALEX MERCER</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="lbl">APP ID</span>
+                                <span class="val" id="cardAppId">LNM2026XXXX</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="lbl">ROLL NO</span>
+                                <span class="val text-glow-blue" id="cardRollNo">LOCKED (STEP 8)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer">
+                        <!-- Holographic indicators -->
+                        <div class="hologram-chips">
+                            <div class="holo-chip" id="chipDocs" title="Documents Verified">
+                                <i data-lucide="file-check-2"></i>
+                                <span>DOCS</span>
+                            </div>
+                            <div class="holo-chip" id="chipEmail" title="Email Generated">
+                                <i data-lucide="mail"></i>
+                                <span>MAIL</span>
+                            </div>
+                            <div class="holo-chip" id="chipBiometric" title="Biometrics Recorded">
+                                <i data-lucide="fingerprint"></i>
+                                <span>BIOM</span>
+                            </div>
+                        </div>
+                        <div class="card-barcode-area">
+                            <div class="barcode" id="cardBarcode">
+                                <!-- Simulated barcode bars -->
+                                <div></div><div></div><div></div><div></div><div></div>
+                                <div></div><div></div><div></div><div></div><div></div>
+                                <div></div><div></div><div></div><div></div><div></div>
+                            </div>
+                            <span class="barcode-num" id="cardBarcodeNum">ADMISSION IN PROGRESS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Info and Actions -->
+            <div class="profile-actions-wrapper">
+                <div class="action-card glass-panel">
+                    <h3>Current Destination</h3>
+                    <div class="destination-detail">
+                        <i data-lucide="map-pin" class="dest-icon animate-bounce"></i>
+                        <div>
+                            <p class="dest-name" id="currentDestName">Hostel Allotment</p>
+                            <p class="dest-room" id="currentDestRoom">Hostel Office / A-220</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons-group">
+                    <button class="cyber-btn secondary-glow" id="editProfileBtn">
+                        <i data-lucide="user-cog"></i>
+                        <span>EDIT DETAILS</span>
+                    </button>
+                    <button class="cyber-btn primary-glow hidden" id="downloadIdBtn">
+                        <i data-lucide="download"></i>
+                        <span>DOWNLOAD PASS</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- FLOATING ADMIN DRAWER PANEL (Toggled via header icon) -->
+    <div class="admin-drawer" id="adminDrawer">
+        <div class="drawer-header">
+            <h3><i data-lucide="settings-2"></i> C-CELL CONTROL UTILITY</h3>
+            <button id="adminClose" class="close-btn"><i data-lucide="x"></i></button>
+        </div>
+        <div class="drawer-content">
+            <div class="control-section">
+                <h4>QUICK ACTIONS</h4>
+                <div class="btn-grid">
+                    <button class="control-btn" id="adminReset"><i data-lucide="rotate-ccw"></i> Reset All Progress</button>
+                    <button class="control-btn accent-btn" id="adminComplete"><i data-lucide="check-square"></i> Autocomplete All</button>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <h4>BYPASS VERIFICATION CODES</h4>
+                <p class="control-desc">Use these passcodes at each admission desk to verify progress:</p>
+                <div class="codes-list" id="adminCodesList">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h4>SIMULATION CONTROLS</h4>
+                <div class="sim-row">
+                    <span>Force System Error</span>
+                    <button class="toggle-btn" id="simErrorBtn">TRIGGER BUZZ</button>
+                </div>
+                <div class="sim-row">
+                    <span>Custom Photo Upload</span>
+                    <label class="custom-file-upload">
+                        <input type="file" id="photoUpload" accept="image/*">
+                        CHOOSE IMAGE
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL POPUP FOR CELEBRATIONS -->
+    <div class="modal-overlay" id="celebrationModal">
+        <div class="modal-content glass-panel text-center">
+            <div class="modal-glow-bg"></div>
+            <div class="success-icon-wrapper">
+                <i data-lucide="party-popper" class="success-icon animate-pulse"></i>
+            </div>
+            <h2 class="text-glow">ADMISSION SUCCESSFUL!</h2>
+            <p>Congratulations, <strong id="modalStudentName">Student</strong>! You have successfully completed all registration nodes at the LNMIIT C-CELL.</p>
+            <div class="roll-reveal-box">
+                <span class="roll-label">YOUR ROLL NUMBER</span>
+                <span class="roll-val text-glow-blue" id="modalRollNo">26UEC001</span>
+            </div>
+            <p class="secondary-text">Your student network credentials, email account, and hostel room are now fully activated. Present your downloaded Digital Pass at CP Lab 1 to collect your physical card.</p>
+            <button class="cyber-btn primary-glow m-auto mt-4" id="modalClose">
+                <span>VIEW DIGITAL CARD</span>
+                <i data-lucide="check"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Script imports -->
+    <script src="app.js"></script>
+</body>
+</html>
